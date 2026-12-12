@@ -1,12 +1,11 @@
 package baseNoStates.requests;
 
 import baseNoStates.DirectoryAreas;
-import baseNoStates.DirectoryUsers;
+import baseNoStates.DirectoryUserGroups;
 import baseNoStates.Door;
 import baseNoStates.User;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -41,10 +40,25 @@ public class RequestReader implements Request {
     return authorized;
   }
 
+  public String getUserName() {
+    return userName != null ? userName : "unknown";
+  }
+
+  public LocalDateTime getNow() {
+    return now;
+  }
+
+  public String getDoorId() {
+    return doorId;
+  }
+
+  public ArrayList<String> getReasons() {
+    return reasons;
+  }
+
   public void addReason(String reason) {
     reasons.add(reason);
   }
-
 
   @Override
   public String toString() {
@@ -52,17 +66,18 @@ public class RequestReader implements Request {
       userName = "unknown";
     }
     return "Request{"
-            + "credential=" + credential
-            + ", userName=" + userName
-            + ", action=" + action
-            + ", now=" + now
-            + ", doorID=" + doorId
-            + ", closed=" + doorClosed
-            + ", authorized=" + authorized
-            + ", reasons=" + reasons
-            + "}";
+        + "credential=" + credential
+        + ", userName=" + userName
+        + ", action=" + action
+        + ", now=" + now
+        + ", doorID=" + doorId
+        + ", closed=" + doorClosed
+        + ", authorized=" + authorized
+        + ", reasons=" + reasons
+        + "}";
   }
 
+  @Override
   public JSONObject answerToJson() {
     JSONObject json = new JSONObject();
     json.put("authorized", authorized);
@@ -76,9 +91,10 @@ public class RequestReader implements Request {
 
   // see if the request is authorized and put this into the request, then send it to the door.
   // if authorized, perform the action.
+  @Override
   public void process() {
-    User user = DirectoryUsers.findUserByCredential(credential);
-    Door door = DirectoryAreas.findDoorById(doorId);
+    User user = DirectoryUserGroups.getInstance().findUserByCredential(credential);
+    Door door = DirectoryAreas.getInstance().findDoorById(doorId);
     assert door != null : "door " + doorId + " not found";
     authorize(user, door);
     // this sets the boolean authorize attribute of the request
@@ -88,23 +104,39 @@ public class RequestReader implements Request {
     doorClosed = door.isClosed();
   }
 
-  // the result is put into the request object plus, if not authorized, why not,
-  // only for testing
-  private void authorize(User user, Door door) { // early return pattern
+  // Comprobar si el usuario tiene permiso para acceder a la puerta segun su grupo
+  // y la accion que quiere realizar.
+  private void authorize(User user, Door door) {
     if (user == null) { // Compravacion que exista el usuario
+      userName = "unknown";
       authorized = false;
       addReason("user doesn't exists");
       return;
     }
-    // ¿User puede estar en el Space(From)?
+    userName = user.getName();
+    // user (Who)
+
+    // ¿User puede hacer la accion ahora? (When)
+    if (!user.canDoActionNow(now)) { // canSendRequests en el PDF
+      addReason("Present date and/or time not in schedule");
+      return;
+    }
+
+    // ¿User puede estar en el Space(From)? (Where)
     if (!user.canBeInSpace(door.getFromSpace())) {
       addReason("User cannot be in space " + door.getFromSpace().getId());
       return;
     }
 
-    // ¿User puede estar en el Space(To)?
+    // ¿User puede estar en el Space(To)? (Where)
     if (!user.canBeInSpace(door.getToSpace())) {
-      addReason("User cannot be in space " + door.getToSpace().getId());
+      addReason("Not allowed destination " + door.getToSpace().getId());
+      return;
+    }
+
+    // Comprobación de la acción permitida (What)
+    if (!user.canDoAction(action)) {
+      addReason("Not allowed action " + action);
       return;
     }
 
@@ -112,4 +144,3 @@ public class RequestReader implements Request {
     authorized = true;
   }
 }
-

@@ -5,14 +5,21 @@ import baseNoStates.doorstates.DoorState;
 import baseNoStates.doorstates.Unlocked;
 import baseNoStates.requests.RequestReader;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+// Patró State: delega les accions (open, close, lock, unlock, unlockShortly) al seu estat actual
+// Coneix fromSpace i toSpace perquè RequestReader pugui comprovar si l'usuari té permís en tots
+// dos espais.
+// Comparteix una única instància estàtica de Clock entre totes les portes per notificar l'estat
+// UnlockedShortly.
 public class Door {
+  private static final Logger logger = LoggerFactory.getLogger(Door.class);
   private final String id;
   private boolean closed; // physically
   private DoorState state;
-  private Space fromSpace;
-  private Space toSpace;
-
+  private final Space fromSpace;
+  private final Space toSpace;
 
   public Door(String id, Space from, Space to) {
     this.id = id;
@@ -29,7 +36,7 @@ public class Door {
       String action = request.getAction();
       doAction(action);
     } else {
-      System.out.println("not authorized");
+      logger.warn("Request not authorized for door {}", id);
     }
     request.setDoorStateName(getStateName());
   }
@@ -49,8 +56,7 @@ public class Door {
         state.unlock();
         break;
       case Actions.UNLOCK_SHORTLY:
-        // TODO
-        System.out.println("Action " + action + " not implemented yet");
+        state.unlockShortly();
         break;
       default:
         assert false : "Unknown action " + action;
@@ -72,6 +78,14 @@ public class Door {
 
   public DoorState getState() {
     return state;
+  }
+
+  public Space getFromSpace() {
+    return fromSpace;
+  }
+
+  public Space getToSpace() {
+    return toSpace;
   }
 
   @Override
@@ -97,13 +111,5 @@ public class Door {
 
   public void setState(DoorState state) {
     this.state = state;
-  }
-
-  public Space getFromSpace() {
-    return fromSpace;
-  }
-
-  public Space getToSpace() {
-    return toSpace;
   }
 }

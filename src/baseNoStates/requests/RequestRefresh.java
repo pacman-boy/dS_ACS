@@ -5,8 +5,11 @@ import baseNoStates.Door;
 import java.util.ArrayList;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class RequestRefresh implements Request {
+  private static final Logger logger = LoggerFactory.getLogger(RequestRefresh.class);
   private final ArrayList<JSONObject> jsonsDoors = new ArrayList<>();
 
   @Override
@@ -30,8 +33,9 @@ public class RequestRefresh implements Request {
   // Also, to quickly test if the partition requests sent by the client app in Flutter
   // works or not, retrieves the state of all the doors so that the simulator can
   // repaint the readers
+  @Override
   public void process() {
-    for (Door door : DirectoryAreas.getAllDoors()) {
+    for (Door door : DirectoryAreas.getInstance().getAllDoors()) {
       jsonsDoors.add(door.toJson());
     }
   }

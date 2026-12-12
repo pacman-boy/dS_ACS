@@ -1,33 +1,22 @@
 package baseNoStates.areas;
 
 import baseNoStates.Door;
+import baseNoStates.visitor.Visitor;
 import java.util.ArrayList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+public class Space extends Area { // Espacios individuales: Parking, room 1...
+  private static final Logger logger = LoggerFactory.getLogger(Space.class);
+  private final ArrayList<Door> doors;
 
-public class Space extends Area{ // Espacios individuales: Parking, room 1...
-  private ArrayList<Door> doors;
-
-  public Space(String id){
+  public Space(String id) {
     super(id);
     doors = new ArrayList<>();
   }
 
-  @Override
-  public ArrayList<Door> getDoorsGivingAccess() { return doors; }
-
-  @Override
-  public Area findAreabyId(String id) {
-    if (this.id.equals(id)){ // IDE recomienda para strings mejor equals
-      return this;
-    }
-    return null;
-  }
-
-  @Override
-  public ArrayList<Space> getSpaces() {
-    ArrayList<Space> spaces = new ArrayList<>();
-    spaces.add(this);
-    return spaces;
+  public ArrayList<Door> getDoorsGivingAccess() {
+    return doors;
   }
 
   @Override
@@ -35,8 +24,13 @@ public class Space extends Area{ // Espacios individuales: Parking, room 1...
     return this.id;
   }
 
+  // Patro Visitor: nodo hoja, solo llama a visitSpace sobre si mismo
+  @Override
+  public void acceptVisitor(Visitor visitor) {
+    visitor.visitSpace(this);
+  }
+
   public void addDoor(Door door) {
     this.doors.add(door);
   }
-
 }

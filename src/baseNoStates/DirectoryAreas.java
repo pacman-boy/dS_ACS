@@ -3,15 +3,30 @@ package baseNoStates;
 import baseNoStates.areas.Area;
 import baseNoStates.areas.Partition;
 import baseNoStates.areas.Space;
-
+import baseNoStates.visitor.FindAreaByIdVisitor;
 import java.util.ArrayList;
 import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+// Construeix i manté l'arbre jeràrquic d'àrees (rootArea) i la llista de portes de l'edifici
 public final class DirectoryAreas {
-  private static ArrayList<Door> allDoors;
-  private static Area rootArea;
+  private static final Logger logger = LoggerFactory.getLogger(DirectoryAreas.class);
+  // Patro Singleton: catalogo unico de areas y puertas del edificio
+  private static final DirectoryAreas UNIQUE_INSTANCE = new DirectoryAreas();
+  private ArrayList<Door> allDoors;
+  private Area rootArea;
 
-  public static void makeAreas() {
+  private DirectoryAreas() {
+    makeAreas();
+  }
+
+  // Punto de acceso global al Singleton
+  public static DirectoryAreas getInstance() {
+    return UNIQUE_INSTANCE;
+  }
+
+  private void makeAreas() {
     // Areas
     Space exterior = new Space("exterior");
     Space stairs = new Space("stairs");
@@ -74,24 +89,26 @@ public final class DirectoryAreas {
     allDoors = new ArrayList<>(Arrays.asList(d1, d2, d3, d4, d5, d6, d7, d8, d9));
   }
 
-  public static Area findAreaById(String id) {
-    return rootArea.findAreabyId(id);
+  // Usa FindAreaByIdVisitor para buscar el area en el arbol sin acoplar la logica a Area
+  public Area findAreaById(String id) {
+    FindAreaByIdVisitor visitor = new FindAreaByIdVisitor(id);
+    rootArea.acceptVisitor(visitor);
+    return visitor.getFoundArea();
   }
 
-  public static Door findDoorById(String id) {
+  public Door findDoorById(String id) {
     for (Door door : allDoors) {
       if (door.getId().equals(id)) {
         return door;
       }
     }
-    System.out.println("door with id " + id + " not found");
+    logger.warn("Door with id {} not found", id);
     return null; // otherwise we get a Java error
   }
 
   // this is needed by RequestRefresh
-  public static ArrayList<Door> getAllDoors() {
-    System.out.println(allDoors);
+  public ArrayList<Door> getAllDoors() {
+    logger.debug("All doors: {}", allDoors);
     return allDoors;
   }
-
 }
