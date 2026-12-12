@@ -1,6 +1,7 @@
 package baseNoStates.areas;
 
 import baseNoStates.visitor.Visitor;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,4 +21,6 @@ public abstract class Area { // Tiene tanto Partitions como Spaces
 
   // Patro Visitor: delega el recorrido del arbol al objeto visitante sin conocer el algoritmo
   public abstract void acceptVisitor(Visitor visitor);
+
+  public abstract JSONObject toJson(int depth);
 }

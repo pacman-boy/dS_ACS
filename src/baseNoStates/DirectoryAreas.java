@@ -91,9 +91,16 @@ public final class DirectoryAreas {
 
   // Usa FindAreaByIdVisitor para buscar el area en el arbol sin acoplar la logica a Area
   public Area findAreaById(String id) {
-    FindAreaByIdVisitor visitor = new FindAreaByIdVisitor(id);
-    rootArea.acceptVisitor(visitor);
-    return visitor.getFoundArea();
+    if (id.equals("ROOT")) {
+      // Special id that means that the wanted area is the root.
+      // This is because the Flutter app client doesn't know the
+      // id of the root, differently from the simulator
+      return rootArea;
+    } else {
+      FindAreaByIdVisitor visitor = new FindAreaByIdVisitor(id);
+      rootArea.acceptVisitor(visitor);
+      return visitor.getFoundArea();
+    }
   }
 
   public Door findDoorById(String id) {
