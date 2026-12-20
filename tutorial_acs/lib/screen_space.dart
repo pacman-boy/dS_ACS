@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:tutorial_acs/language_menu.dart';
+import 'package:tutorial_acs/recents.dart';
 import 'package:tutorial_acs/requests.dart';
+import 'package:tutorial_acs/screen_propped.dart';
 import 'package:tutorial_acs/tree.dart';
 
 class ScreenSpace extends StatefulWidget {
@@ -40,6 +43,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
     return FutureBuilder<Tree>(
       future: futureTree,
       builder: (context, snapshot) {
@@ -51,23 +55,67 @@ class _ScreenSpaceState extends State<ScreenSpace> {
               title: Text(snapshot.data!.root.id),
               actions: <Widget>[
                 IconButton(
+                  icon: const Icon(Icons.history),
+                  tooltip: 'Recents',
+                  onPressed: () {
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ScreenRecents(),
+                          ),
+                        )
+                        .then((_) => _refresh());
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.error_outline),
+                  tooltip: 'Propped doors',
+                  onPressed: () {
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ScreenPropped(),
+                          ),
+                        )
+                        .then((_) => _refresh());
+                  },
+                ),
+                const LanguageMenuButton(),
+                IconButton(
                   icon: const Icon(Icons.home),
+                  tooltip: 'Go home',
                   onPressed: () {
                     while (Navigator.of(context).canPop()) {
                       Navigator.of(context).pop();
                     }
                   },
                 ),
-                // TODO other actions
               ],
             ),
-            body: ListView.separated(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: snapshot.data!.root.children.length,
-              itemBuilder: (BuildContext context, int i) =>
-                  _buildRow(snapshot.data!.root.children[i], i),
-              separatorBuilder: (BuildContext context, int index) =>
-                  const Divider(),
+            body: Stack(
+              children: [
+                ListView.separated(
+                  padding: const EdgeInsets.all(16.0),
+                  itemCount: snapshot.data!.root.children.length,
+                  itemBuilder: (BuildContext context, int i) =>
+                      _buildRow(snapshot.data!.root.children[i], i),
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const Divider(),
+                ),
+                snapshot.connectionState != ConnectionState.done
+                    ? Positioned(
+                        top: screenSize.height * 0.3,
+                        left: screenSize.width * 0.4,
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height / 4,
+                          width: MediaQuery.of(context).size.width / 4,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        ),
+                      )
+                    : Container(),
+              ],
             ),
           );
         } else if (snapshot.hasError) {
@@ -102,15 +150,49 @@ class _ScreenSpaceState extends State<ScreenSpace> {
 
   Widget _buildRow(Door door, int index) {
     return ListTile(
-      leading: Icon(
-        Icons.sensor_door,
+      leading: IconButton(
+        icon: Icon(door.closed ? Icons.sensor_door : Icons.meeting_room),
         color: _stateColor(door.state),
+        tooltip: door.closed ? 'Open door' : 'Close door',
+        onPressed: () async {
+          await (door.closed ? openDoor(door) : closeDoor(door));
+          addRecent(
+            RecentItem(
+              id: door.id,
+              type: 'door',
+              spaceId: widget.id,
+            ),
+          );
+          _refresh();
+        },
       ),
       title: Text(
         door.id,
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      trailing: Text(door.state),
+      subtitle: Text(door.closed ? 'closed' : 'open'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(door.state),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: Icon(door.state == 'locked' ? Icons.lock : Icons.lock_open),
+            tooltip: door.state == 'locked' ? 'Unlock door' : 'Lock door',
+            onPressed: () async {
+              await (door.state == 'locked' ? unlockDoor(door) : lockDoor(door));
+              addRecent(
+                RecentItem(
+                  id: door.id,
+                  type: 'door',
+                  spaceId: widget.id,
+                ),
+              );
+              _refresh();
+            },
+          ),
+        ],
+      ),
     );
   }
 }
