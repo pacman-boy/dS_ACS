@@ -5,6 +5,7 @@ import 'package:tutorial_acs/recents.dart';
 import 'package:tutorial_acs/requests.dart';
 import 'package:tutorial_acs/screen_propped.dart';
 import 'package:tutorial_acs/screen_space.dart';
+import 'package:tutorial_acs/translations.dart';
 import 'package:tutorial_acs/tree.dart';
 
 class ScreenPartition extends StatefulWidget {
@@ -73,7 +74,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
               actions: <Widget>[
                 IconButton(
                   icon: const Icon(Icons.history),
-                  tooltip: 'Recents',
+                  tooltip: tr(context, 'recents'),
                   onPressed: () {
                     Navigator.of(context)
                         .push(
@@ -86,7 +87,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.error_outline),
-                  tooltip: 'Propped doors',
+                  tooltip: tr(context, 'propped_doors'),
                   onPressed: () {
                     Navigator.of(context)
                         .push(
@@ -100,7 +101,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
                 const LanguageMenuButton(),
                 IconButton(
                   icon: const Icon(Icons.home),
-                  tooltip: 'Go home',
+                  tooltip: tr(context, 'go_home'),
                   onPressed: () {
                     while (Navigator.of(context).canPop()) {
                       Navigator.of(context).pop();
@@ -170,11 +171,11 @@ class _ScreenPartitionState extends State<ScreenPartition> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(state),
+          Text(tr(context, state)),
           const SizedBox(width: 8),
           IconButton(
             icon: Icon(isLocked ? Icons.lock : Icons.lock_open),
-            tooltip: isLocked ? 'Unlock' : 'Lock',
+            tooltip: isLocked ? tr(context, 'unlock') : tr(context, 'lock'),
             onPressed: () async {
               final String action = isLocked ? 'unlock' : 'lock';
               final response = await sendAreaRequest(area.id, action);
@@ -205,14 +206,19 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     final List<String> failed = [];
     for (final door in requestsDoors) {
       if (door['state'] != expectedState) {
-        final String detail = door['closed'] == false ? 'open' : door['state'];
+        final String detail = door['closed'] == false
+            ? tr(context, 'open')
+            : tr(context, door['state']);
         failed.add('${door['doorId']} ($detail)');
       }
     }
     if (failed.isNotEmpty) {
+      final String prefix = action == 'lock'
+          ? tr(context, 'cannot_lock_area')
+          : tr(context, 'cannot_unlock_area');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Cannot $action: the area because ${failed.join(', ')}'),
+          content: Text('$prefix ${failed.join(', ')}'),
           backgroundColor: Colors.red,
         ),
       );

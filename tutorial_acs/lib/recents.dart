@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:tutorial_acs/language_menu.dart';
 import 'package:tutorial_acs/requests.dart';
 import 'package:tutorial_acs/screen_partition.dart';
 import 'package:tutorial_acs/screen_space.dart';
+import 'package:tutorial_acs/translations.dart';
 import 'package:tutorial_acs/tree.dart';
 
 class RecentItem {
@@ -108,11 +110,12 @@ class _ScreenRecentsState extends State<ScreenRecents> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        title: const Text('Recents'),
+        title: Text(tr(context, 'recents')),
         actions: <Widget>[
+          const LanguageMenuButton(),
           IconButton(
             icon: const Icon(Icons.home),
-            tooltip: 'Go home',
+            tooltip: tr(context, 'go_home'),
             onPressed: () {
               while (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -122,7 +125,7 @@ class _ScreenRecentsState extends State<ScreenRecents> {
         ],
       ),
       body: recentItems.isEmpty
-          ? const Center(child: Text('No recent actions'))
+          ? Center(child: Text(tr(context, 'no_recent_actions')))
           : FutureBuilder<List<dynamic>>(
               future: _futureResolved,
               builder: (context, snapshot) {
@@ -153,7 +156,9 @@ class _ScreenRecentsState extends State<ScreenRecents> {
       leading: IconButton(
         icon: Icon(door.closed ? Icons.sensor_door : Icons.meeting_room),
         color: _stateColor(door.state),
-        tooltip: door.closed ? 'Open door' : 'Close door',
+        tooltip: door.closed
+            ? tr(context, 'open_door')
+            : tr(context, 'close_door'),
         onPressed: () async {
           await (door.closed ? openDoor(door) : closeDoor(door));
           _refresh();
@@ -163,15 +168,17 @@ class _ScreenRecentsState extends State<ScreenRecents> {
         door.id,
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      subtitle: Text(door.closed ? 'closed' : 'open'),
+      subtitle: Text(door.closed ? tr(context, 'closed') : tr(context, 'open')),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(door.state),
+          Text(tr(context, door.state)),
           const SizedBox(width: 8),
           IconButton(
             icon: Icon(door.state == 'locked' ? Icons.lock : Icons.lock_open),
-            tooltip: door.state == 'locked' ? 'Unlock door' : 'Lock door',
+            tooltip: door.state == 'locked'
+                ? tr(context, 'unlock_door')
+                : tr(context, 'lock_door'),
             onPressed: () async {
               await (door.state == 'locked'
                   ? unlockDoor(door)
@@ -201,11 +208,11 @@ class _ScreenRecentsState extends State<ScreenRecents> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(state),
+          Text(tr(context, state)),
           const SizedBox(width: 8),
           IconButton(
             icon: Icon(isLocked ? Icons.lock : Icons.lock_open),
-            tooltip: isLocked ? 'Unlock' : 'Lock',
+            tooltip: isLocked ? tr(context, 'unlock') : tr(context, 'lock'),
             onPressed: () async {
               await sendAreaRequest(item.id, isLocked ? 'unlock' : 'lock');
               _refresh();

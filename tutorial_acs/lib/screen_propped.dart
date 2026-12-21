@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tutorial_acs/language_menu.dart';
 import 'package:tutorial_acs/requests.dart';
+import 'package:tutorial_acs/translations.dart';
 import 'package:tutorial_acs/tree.dart';
 
 class ScreenPropped extends StatefulWidget {
@@ -24,11 +26,12 @@ class _ScreenProppedState extends State<ScreenPropped> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        title: const Text('Propped doors'),
+        title: Text(tr(context, 'propped_doors')),
         actions: <Widget>[
+          const LanguageMenuButton(),
           IconButton(
             icon: const Icon(Icons.home),
-            tooltip: 'Go home',
+            tooltip: tr(context, 'go_home'),
             onPressed: () {
               while (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -48,7 +51,7 @@ class _ScreenProppedState extends State<ScreenPropped> {
           }
           final doors = snapshot.data!;
           if (doors.isEmpty) {
-            return const Center(child: Text('No propped doors'));
+            return Center(child: Text(tr(context, 'no_propped_doors')));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16.0),
@@ -62,8 +65,10 @@ class _ScreenProppedState extends State<ScreenPropped> {
                   door.id,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: Text(door.closed ? 'closed' : 'open'),
-                trailing: Text(door.state),
+                subtitle: Text(
+                  door.closed ? tr(context, 'closed') : tr(context, 'open'),
+                ),
+                trailing: Text(tr(context, door.state)),
               );
             },
           );

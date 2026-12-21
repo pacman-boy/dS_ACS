@@ -4,6 +4,7 @@ import 'package:tutorial_acs/language_menu.dart';
 import 'package:tutorial_acs/recents.dart';
 import 'package:tutorial_acs/requests.dart';
 import 'package:tutorial_acs/screen_propped.dart';
+import 'package:tutorial_acs/translations.dart';
 import 'package:tutorial_acs/tree.dart';
 
 class ScreenSpace extends StatefulWidget {
@@ -56,7 +57,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
               actions: <Widget>[
                 IconButton(
                   icon: const Icon(Icons.history),
-                  tooltip: 'Recents',
+                  tooltip: tr(context, 'recents'),
                   onPressed: () {
                     Navigator.of(context)
                         .push(
@@ -69,7 +70,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.error_outline),
-                  tooltip: 'Propped doors',
+                  tooltip: tr(context, 'propped_doors'),
                   onPressed: () {
                     Navigator.of(context)
                         .push(
@@ -83,7 +84,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
                 const LanguageMenuButton(),
                 IconButton(
                   icon: const Icon(Icons.home),
-                  tooltip: 'Go home',
+                  tooltip: tr(context, 'go_home'),
                   onPressed: () {
                     while (Navigator.of(context).canPop()) {
                       Navigator.of(context).pop();
@@ -153,7 +154,9 @@ class _ScreenSpaceState extends State<ScreenSpace> {
       leading: IconButton(
         icon: Icon(door.closed ? Icons.sensor_door : Icons.meeting_room),
         color: _stateColor(door.state),
-        tooltip: door.closed ? 'Open door' : 'Close door',
+        tooltip: door.closed
+            ? tr(context, 'open_door')
+            : tr(context, 'close_door'),
         onPressed: () async {
           await (door.closed ? openDoor(door) : closeDoor(door));
           addRecent(
@@ -170,15 +173,17 @@ class _ScreenSpaceState extends State<ScreenSpace> {
         door.id,
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      subtitle: Text(door.closed ? 'closed' : 'open'),
+      subtitle: Text(door.closed ? tr(context, 'closed') : tr(context, 'open')),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(door.state),
+          Text(tr(context, door.state)),
           const SizedBox(width: 8),
           IconButton(
             icon: Icon(door.state == 'locked' ? Icons.lock : Icons.lock_open),
-            tooltip: door.state == 'locked' ? 'Unlock door' : 'Lock door',
+            tooltip: door.state == 'locked'
+                ? tr(context, 'unlock_door')
+                : tr(context, 'lock_door'),
             onPressed: () async {
               await (door.state == 'locked' ? unlockDoor(door) : lockDoor(door));
               addRecent(
